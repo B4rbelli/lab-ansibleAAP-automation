@@ -1,0 +1,31 @@
+---
+- name: Configuração base do servidor Linux
+  hosts: all
+  become: yes
+  tasks:
+    - name: Atualizar pacotes
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Instalar pacotes essenciais
+      apt:
+        name:
+          - vim
+          - curl
+          - wget
+          - net-tools
+          - ufw
+          - python3-psycopg2
+        state: present
+
+    - name: Habilitar firewall básico (22, 80, 443)
+      community.general.ufw:
+        state: enabled
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "80"
+        - "443"
